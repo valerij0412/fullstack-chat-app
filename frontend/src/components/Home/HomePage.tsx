@@ -1,178 +1,218 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useTestData } from '@/hooks/useTestData'
-import { useUsers, useCreateUser } from '@/components/Home/hooks/useUsers'
-import { User } from '@/types/api.types'
-import styles from '@/app/page.module.scss'
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Socket } from "socket.io-client";
+import { apiClient } from "../../lib/api-client";
+import { createSocket } from "../../lib/socket";
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+interface Message {
+  id?: number;
+  senderId: number;
+  receiverId: number;
+  text: string;
+}
 
 export function HomePage() {
-  const [showUsers, setShowUsers] = useState(false)
-  const [showForm, setShowForm] = useState(false)
-  const [formData, setFormData] = useState({ name: '', email: '' })
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+  const [users, setUsers] = useState<User[]>([]);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputText, setInputText] = useState("");
+  const [socket, setSocket] = useState<Socket | null>(null);
 
-  const { data: testData, isLoading: testLoading, error: testError } = useTestData();
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
 
-
-  const { data: users, isLoading: usersLoading, error: usersError } = useUsers(showUsers)
-  const createUserMutation = useCreateUser()
-
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault()
-    try {
-      await createUserMutation.mutateAsync(formData)
-      setFormData({ name: '', email: '' })
-      setShowForm(false)
-    } catch (error) {
-      console.error('Failed to create user:', error)
+    if (!token) {
+      router.push("/login");
+      return;
     }
+
+    const fetchUsers = async () => {
+      try {
+        const response = await apiClient.get("/users");
+        setUsers(response.data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUsers();
+
+    const newSocket = createSocket(token);
+    newSocket.connect();
+
+    newSocket.on("newMessage", (message: Message) => {
+      setMessages((prev) => [...prev, message]);
+    });
+
+    setSocket(newSocket);
+
+    return () => {
+      newSocket.disconnect();
+    };
+  }, [router]);
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputText.trim() || !selectedUser || !socket) return;
+
+    const messageData = {
+      receiverId: selectedUser.id,
+      text: inputText,
+    };
+
+    socket.emit("sendMessage", messageData);
+    setMessages((prev) => [
+      ...prev,
+      { senderId: 0, receiverId: selectedUser.id, text: inputText },
+    ]);
+    setInputText("");
+  };
+
+  if (isLoading) {
+    return null;
   }
 
   return (
-    <main className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Mate Fullstack Template</h1>
-        <p className={styles.subtitle}>
-          Демонстрація роботи Next.js + React Query + Nest.js + PostgreSQL
-        </p>
-      </header>
-
-      <section className={styles.card}>
-        <h2 className={styles.cardTitle}>Тестовий ендпоінт</h2>
-        {testLoading && <p className={styles.loading}>Завантаження...</p>}
-        {testError && (
-          <p className={styles.error}>
-            Помилка: {testError instanceof Error ? testError.message : 'Невідома помилка'}
-          </p>
-        )}
-        {testData && (
-          <div className={styles.testData}>
-            <p>
-              <strong>Повідомлення:</strong> {testData.message}
-            </p>
-            <p>
-              <strong>Час:</strong> {new Date(testData.timestamp).toLocaleString('uk-UA')}
-            </p>
-            <p>
-              <strong>Статус:</strong> <span className={styles.status}>{testData.status}</span>
-            </p>
-          </div>
-        )}
-      </section>
-
-      <section className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>Дані з PostgreSQL</h2>
-          <div className={styles.actions}>
-            <button
-              onClick={() => setShowUsers(!showUsers)}
-              className={styles.button}
-              type="button"
+    <main
+      style={{ padding: "2rem", display: "flex", gap: "2rem", height: "100vh" }}
+    >
+      <aside
+        style={{
+          width: "250px",
+          borderRight: "1px solid #ccc",
+          paddingRight: "1rem",
+        }}
+      >
+        <h2>Контакти</h2>
+        <ul style={{ listStyle: "none", padding: 0 }}>
+          {users.map((user) => (
+            <li
+              key={user.id}
+              onClick={() => setSelectedUser(user)}
+              style={{
+                padding: "0.75rem",
+                borderBottom: "1px solid #eee",
+                cursor: "pointer",
+                borderRadius: "4px",
+                backgroundColor:
+                  selectedUser?.id === user.id ? "#e6f7ff" : "transparent",
+                transition: "background-color 0.2s",
+              }}
             >
-              {showUsers ? 'Приховати користувачів' : 'Показати користувачів'}
-            </button>
-            {showUsers && (
-              <button
-                onClick={() => setShowForm(!showForm)}
-                className={`${styles.button} ${styles.buttonSecondary}`}
-                type="button"
-              >
-                {showForm ? 'Скасувати' : 'Додати користувача'}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {showForm && (
-          <form onSubmit={handleSubmit} className={styles.form}>
-            <div className={styles.formGroup}>
-              <label htmlFor="name" className={styles.label}>
-                Ім'я:
-              </label>
-              <input
-                id="name"
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className={styles.input}
-                required
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="email" className={styles.label}>
-                Email:
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className={styles.input}
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              className={styles.button}
-              disabled={createUserMutation.isPending}
-            >
-              {createUserMutation.isPending ? 'Створення...' : 'Створити'}
-            </button>
-            {createUserMutation.isError && (
-              <p className={styles.error}>
-                Помилка: {createUserMutation.error?.message || 'Не вдалося створити користувача'}
-              </p>
-            )}
-          </form>
-        )}
-
-        {showUsers && (
-          <div className={styles.usersSection}>
-            {usersLoading && <p className={styles.loading}>Завантаження користувачів...</p>}
-            {usersError && (
-              <p className={styles.error}>
-                Помилка: {usersError instanceof Error ? usersError.message : 'Невідома помилка'}
-              </p>
-            )}
-            {users && (
-              <div>
-                {users.length === 0 ? (
-                  <p className={styles.empty}>Користувачів не знайдено</p>
-                ) : (
-                  <ul className={styles.userList}>
-                    {users.map((user: User) => (
-                      <li key={user.id} className={styles.userItem}>
-                        <div className={styles.userInfo}>
-                          <strong className={styles.userName}>{user.name}</strong>
-                          <span className={styles.userEmail}>{user.email}</span>
-                        </div>
-                        <span className={styles.userDate}>
-                          {new Date(user.createdAt).toLocaleDateString('uk-UA')}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+              <strong>{user.name}</strong>
+              <div style={{ fontSize: "0.8rem", color: "#666" }}>
+                {user.email}
               </div>
-            )}
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <section style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: "1px solid #ccc",
+            paddingBottom: "1rem",
+          }}
+        >
+          <h1>
+            {selectedUser ? `Чат з ${selectedUser.name}` : "Оберіть контакт"}
+          </h1>
+          <button
+            onClick={() => {
+              localStorage.removeItem("access_token");
+              router.push("/login");
+            }}
+            style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
+          >
+            Вийти
+          </button>
+        </div>
+
+        {selectedUser ? (
+          <>
+            <div
+              style={{
+                flex: 1,
+                padding: "1rem",
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.5rem",
+              }}
+            >
+              {messages.map((msg, index) => (
+                <div
+                  key={index}
+                  style={{
+                    alignSelf:
+                      msg.receiverId === selectedUser.id
+                        ? "flex-end"
+                        : "flex-start",
+                    backgroundColor:
+                      msg.receiverId === selectedUser.id
+                        ? "#0084ff"
+                        : "#e4e6eb",
+                    color: msg.receiverId === selectedUser.id ? "#fff" : "#000",
+                    padding: "0.5rem 1rem",
+                    borderRadius: "12px",
+                    maxWidth: "60%",
+                  }}
+                >
+                  {msg.text}
+                </div>
+              ))}
+            </div>
+
+            <form
+              onSubmit={handleSendMessage}
+              style={{ display: "flex", gap: "0.5rem", paddingTop: "1rem" }}
+            >
+              <input
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder="Введіть повідомлення..."
+                style={{ flex: 1, padding: "0.5rem" }}
+              />
+              <button
+                type="submit"
+                style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
+              >
+                Надіслати
+              </button>
+            </form>
+          </>
+        ) : (
+          <div
+            style={{
+              flex: 1,
+              padding: "1rem",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#999",
+            }}
+          >
+            Обери контакт для початку спілкування
           </div>
         )}
-      </section>
-
-      <section className={styles.card}>
-        <h2 className={styles.cardTitle}>Інформація</h2>
-        <div className={styles.info}>
-          <p>
-            <strong>API URL:</strong> {process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}
-          </p>
-          <p>
-            Це демонстраційний додаток для вивчення інфраструктури фулстек проектів.
-          </p>
-          <p className={styles.hint}>
-            💡 Відкрийте React Query DevTools (іконка внизу екрану) для перегляду стану запитів
-          </p>
-        </div>
       </section>
     </main>
-  )
+  );
 }

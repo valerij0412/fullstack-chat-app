@@ -35,7 +35,7 @@ async function bootstrap() {
     .addTag('Користувачі', 'Операції з користувачами')
     .addTag('Тестовий API', 'Тестові ендпоінти')
     .build();
-    
+
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document, {
     customSiteTitle: 'Mate API Documentation',

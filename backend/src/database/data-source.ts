@@ -10,6 +10,6 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_NAME || 'mate_db',
   entities: [User],
   migrations: ['src/database/migrations/*.ts'],
-  synchronize: false,
+  synchronize: true,
   logging: false,
 });

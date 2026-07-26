@@ -3,14 +3,14 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateUserDto {
   @ApiProperty({
-    description: 'Ім\'я користувача',
+    description: "Ім'я користувача",
     example: 'Іван Іванов',
     minLength: 2,
     maxLength: 100,
   })
   @IsString()
-  @MinLength(2, { message: 'Ім\'я має містити мінімум 2 символи' })
-  @MaxLength(100, { message: 'Ім\'я не може перевищувати 100 символів' })
+  @MinLength(2, { message: "Ім'я має містити мінімум 2 символи" })
+  @MaxLength(100, { message: "Ім'я не може перевищувати 100 символів" })
   name: string;
 
   @ApiProperty({
@@ -21,4 +21,13 @@ export class CreateUserDto {
   @IsEmail({}, { message: 'Невірний формат email' })
   @MaxLength(255, { message: 'Email не може перевищувати 255 символів' })
   email: string;
+
+  @ApiProperty({
+    description: 'Пароль користувача',
+    example: 'qwerty123456',
+    minLength: 6,
+  })
+  @IsString()
+  @MinLength(6, { message: 'Пароль має містити мінімум 6 символів' })
+  password: string;
 }

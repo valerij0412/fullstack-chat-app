@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcryptjs';
 import { User } from '../entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 
@@ -26,7 +27,9 @@ export class UserService {
       this.logger.log(`Found ${users.length} users`);
       return users;
     } catch (error) {
-      this.logger.error(`Error fetching users: ${error.message}`, error.stack);
+      // Говоримо TypeScript, що це стандартна помилка
+      const err = error as Error;
+      this.logger.error(`Error fetching users: ${err.message}`, err.stack);
       throw error;
     }
   }
@@ -37,6 +40,10 @@ export class UserService {
       throw new NotFoundException(`Користувача з ID ${id} не знайдено`);
     }
     return user;
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    return this.userRepository.findOne({ where: { email } });
   }
 
   async create(createUserDto: CreateUserDto): Promise<User> {
@@ -51,7 +58,17 @@ export class UserService {
         );
       }
 
-      const user = this.userRepository.create(createUserDto);
+      const saltRounds = 10;
+      const hashedPassword = await bcrypt.hash(
+        createUserDto.password,
+        saltRounds,
+      );
+
+      const user = this.userRepository.create({
+        ...createUserDto,
+        password: hashedPassword,
+      });
+
       const savedUser = await this.userRepository.save(user);
       this.logger.log(`Created user with ID ${savedUser.id}`);
       return savedUser;
@@ -59,7 +76,9 @@ export class UserService {
       if (error instanceof ConflictException) {
         throw error;
       }
-      this.logger.error(`Error creating user: ${error.message}`, error.stack);
+      // Говоримо TypeScript, що це стандартна помилка
+      const err = error as Error;
+      this.logger.error(`Error creating user: ${err.message}`, err.stack);
       throw error;
     }
   }

@@ -1,123 +1,75 @@
-# Mate Fullstack Docker Template
+# Fullstack Chat App
 
-Повноцінний шаблон фулстек додатку для вивчення інфраструктури та Docker. Проект включає Next.js фронтенд, Nest.js бекенд та PostgreSQL базу даних, все піднімається через Docker Compose.
+A real-time chat application built as a full-stack project: JWT authentication, live messaging via WebSockets, and a Dockerized dev environment.
 
-## 🚀 Особливості
+🔗 **Live demo:** _[coming soon]_
+📄 **API docs (Swagger):** _[coming soon]_
 
-- **Frontend**: Next.js 14 з React Query та TypeScript
-- **Backend**: Nest.js з TypeORM, Swagger документацією та валідацією
-- **Database**: PostgreSQL 16 з автоматичною ініціалізацією
-- **Docker**: Повна контейнеризація з Docker Compose
-- **Developer Experience**: Hot reload, React Query DevTools, Swagger UI
+## Features
 
-## 📋 Передумови
+- User registration and login with JWT-based authentication
+- Passwords hashed with bcrypt
+- Real-time one-to-one messaging via Socket.IO
+- Contact list with active chat selection
+- Fully containerized with Docker Compose (frontend, backend, database)
+- API documented with Swagger
 
-- Docker та Docker Compose встановлені
-- Make (опціонально, для зручності)
+## Tech Stack
 
-## 🏗️ Архітектура
+**Frontend**
+- Next.js (App Router) + React + TypeScript
+- SCSS Modules
+- Axios (with auth interceptor)
+- Socket.IO client
+- TanStack React Query
 
-```
-mate-setup/
-├── frontend/          # Next.js додаток з React Query
-├── backend/           # Nest.js API з TypeORM та PostgreSQL
-├── docker-compose.yml # Оркестрація всіх сервісів
-├── Makefile          # Зручні команди для управління
-└── README.md         # Документація
-```
+**Backend**
+- NestJS
+- JWT (`@nestjs/jwt`)
+- bcrypt
+- Swagger (`@nestjs/swagger`)
 
-## ⚡ Швидкий старт
+**Infra**
+- Docker / Docker Compose
 
-1. **Клонуйте репозиторій:**
-   ```bash
-   git clone <repository-url>
-   cd mate-setup
-   ```
+## Getting Started
 
-2. **Запустіть проект:**
-   ```bash
-   make up
-   ```
-   
-   Або без Make:
-   ```bash
-   docker-compose up -d --build
-   ```
+### Prerequisites
+- Docker and Docker Compose installed
 
-3. **Відкрийте в браузері:**
-   - Frontend: http://localhost:3000
-   - Swagger документація: http://localhost:4000/api/docs
-
-## 🛠️ Команди
-
-### Makefile команди
-
-| Команда | Опис |
-|---------|------|
-| `make up` | Підняти всі сервіси в фоновому режимі |
-| `make down` | Зупинити всі сервіси |
-| `make build` | Зібрати Docker образи |
-| `make logs` | Перегляд логів всіх сервісів |
-| `make logs-frontend` | Логи тільки фронтенду |
-| `make logs-backend` | Логи тільки бекенду |
-| `make logs-db` | Логи тільки бази даних |
-| `make restart` | Перезапустити всі сервіси |
-| `make clean` | Повне очищення (volumes, images, containers) |
-| `make db` | Підключитися до PostgreSQL через psql |
-| `make install` | Встановити залежності локально |
-
-### Docker Compose команди
+### Run locally
 
 ```bash
-# Запуск
-docker-compose up -d              # Запустити в фоновому режимі
-docker-compose up -d --build      # Зібрати та запустити
-
-# Зупинка
-docker-compose down               # Зупинити та видалити контейнери
-docker-compose stop               # Тільки зупинити
-
-# Логи
-docker-compose logs -f            # Всі логи
-docker-compose logs -f mate-backend  # Логи конкретного сервісу
-
-# Перезапуск
-docker-compose restart            # Всі сервіси
-docker-compose restart mate-backend  # Конкретний сервіс
+git clone https://github.com/valerij0412/fullstack-chat-app.git
+cd fullstack-chat-app
+docker compose up --build
 ```
 
-## 🔧 Конфігурація
+- Frontend: [http://localhost:3000](http://localhost:3000)
+- Backend API: [http://localhost:4000/api](http://localhost:4000/api)
+- Swagger docs: [http://localhost:4000/api/docs](http://localhost:4000/api/docs)
 
-Файл `env.example` містить приклад конфігурації.
+## API Overview
 
-## 📚 Документація
-- **Swagger API**: http://localhost:4000/api/docs - інтерактивна документація API
-- **React Query DevTools**: доступні на фронтенді (іконка внизу екрану)
+| Method | Endpoint            | Description                  |
+|--------|---------------------|-------------------------------|
+| POST   | `/api/users`         | Register a new user           |
+| POST   | `/api/auth/login`    | Log in and receive a JWT       |
 
-## 🧪 Тестування API
+## Project Structure
+frontend/
+src/
+app/ # Next.js routes (login, register, chat)
+components/ # UI components
+hooks/ # Custom hooks (e.g. useTestData)
+lib/ # API client, React Query setup
+types/ # Shared TypeScript types
+backend/
+src/
+auth/ # AuthModule, AuthService, AuthController
+users/ # UserService, LoginDto
 
-### Через Swagger UI
 
-1. Відкрийте http://localhost:4000/api/docs
-2. Оберіть потрібний ендпоінт
-3. Натисніть "Try it out"
-4. Введіть параметри та натисніть "Execute"
+## Author
 
-## 🤝 Внесок
-
-Вітаються pull requests! Для великих змін спочатку відкрийте issue для обговорення.
-
-
-## 📖 Корисні посилання
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Nest.js Documentation](https://docs.nestjs.com)
-- [React Query Documentation](https://tanstack.com/query/latest)
-- [TypeORM Documentation](https://typeorm.io)
-- [Docker Documentation](https://docs.docker.com)
-- [Docker Compose Documentation](https://docs.docker.com/compose/)
-- [Swagger Documentation](https://swagger.io/docs/)
-
-## ⭐ Зірки
-
-Якщо цей проект був корисним для вас, будь ласка, поставте зірку! ⭐
+Built as part of the [Valeriy Kolpachov](https://github.com/valerij0412/fullstack-chat-app) full-stack development.

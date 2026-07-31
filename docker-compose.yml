@@ -1,23 +1,4 @@
 services:
-  mate-db:
-    image: postgres:16-alpine
-    container_name: mate-db
-    environment:
-      POSTGRES_USER: ${DB_USER:-mate_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-mate_password}
-      POSTGRES_DB: ${DB_NAME:-mate_db}
-    ports:
-      - "${DB_PORT:-5432}:5432"
-    volumes:
-      - mate-db-data:/var/lib/postgresql/data
-    networks:
-      - mate-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-mate_user} -d ${DB_NAME:-mate_db}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   mate-backend:
     build:
       context: ./backend
@@ -27,8 +8,8 @@ services:
       - "${BACKEND_PORT:-4000}:4000"
     environment:
       NODE_ENV: ${NODE_ENV:-development}
-      DB_HOST: mate-db
-      DB_PORT: 5432
+      DB_HOST: ${DB_HOST:-mate-db}
+      DB_PORT: ${DB_PORT:-5432}
       DB_USER: ${DB_USER:-mate_user}
       DB_PASSWORD: ${DB_PASSWORD:-mate_password}
       DB_NAME: ${DB_NAME:-mate_db}
@@ -36,9 +17,6 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
-    depends_on:
-      mate-db:
-        condition: service_healthy
     networks:
       - mate-network
     command: npm run start:dev

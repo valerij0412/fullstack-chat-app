@@ -29,6 +29,33 @@ export function HomePage() {
   const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
+  
+  if (!selectedUser) return;
+
+  const fetchHistory = async () => {
+    try {
+      
+      const myId = 1; 
+      const contactId = selectedUser.id;
+
+      
+      const response = await fetch(`http://localhost:3000/chat/history?userId=${myId}&contactId=${contactId}`);
+      
+      if (response.ok) {
+        const historyData = await response.json();
+        
+        setMessages(historyData); 
+      }
+    } catch (error) {
+      console.error("Помилка завантаження історії:", error);
+    }
+  };
+
+  fetchHistory();
+}, [selectedUser]);
+  
+  
+  useEffect(() => {
     const token = localStorage.getItem("access_token");
 
     if (!token) {

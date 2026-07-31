@@ -1,14 +1,23 @@
 import axios from "axios";
+import { CreateUserDto } from "@/types/api.types";
 
-export const apiClient = axios.create({
-  baseURL: "http://localhost:4000/api",
+const axiosInstance = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api",
 });
 
-apiClient.interceptors.request.use((config) => {
+axiosInstance.interceptors.request.use((config) => {
   const token =
     typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
+});
+
+export const apiClient = Object.assign(axiosInstance, {
+  users: {
+    getAll: () => axiosInstance.get("/users").then((res) => res.data),
+    create: (data: CreateUserDto) =>
+      axiosInstance.post("/users", data).then((res) => res.data),
+  },
 });

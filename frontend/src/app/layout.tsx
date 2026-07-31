@@ -1,17 +1,16 @@
-import type { Metadata } from 'next'
-import { ReactQueryProvider } from '@/lib/react-query'
-import './globals.css'
-import styles from './layout.module.scss'
+import type { Metadata } from "next";
+import { ReactQueryProvider } from "@/lib/react-query";
+import styles from "./layout.module.scss";
 
 export const metadata: Metadata = {
-  title: 'Mate Fullstack Template',
-  description: 'Fullstack application template with Next.js, Nest.js and PostgreSQL',
-}
+  title: "Fullstack Chat App",
+  description: "Real-time chat application",
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="uk">
@@ -19,5 +18,5 @@ export default function RootLayout({
         <ReactQueryProvider>{children}</ReactQueryProvider>
       </body>
     </html>
-  )
+  );
 }

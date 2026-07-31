@@ -30,7 +30,7 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('Mate API')
-    .setDescription('API документація для Mate Fullstack Template')
+    .setDescription('API documentation for Fullstack Chat App')
     .setVersion('1.0')
     .addTag('Користувачі', 'Операції з користувачами')
     .addTag('Тестовий API', 'Тестові ендпоінти')
@@ -38,7 +38,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document, {
-    customSiteTitle: 'Mate API Documentation',
+    customSiteTitle: 'Chat API Documentation',
     customfavIcon: '/favicon.ico',
     customCss: '.swagger-ui .topbar { display: none }',
   });

@@ -1,5 +1,6 @@
-# Fullstack Chat App
 
+# Fullstack Chat App
+<img width="800" height="450" alt="VideoProject4-ezgif com-speed" src="https://github.com/user-attachments/assets/a373bb43-9624-495e-be92-e8c7f3160157" />
 A real-time chat application built as a full-stack project: JWT authentication, live messaging via WebSockets, and a Dockerized dev environment.
 
 🔗 **Live demo:** _[coming soon]_
